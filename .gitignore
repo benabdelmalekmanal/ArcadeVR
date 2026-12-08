@@ -1,0 +1,40 @@
+# Unity-generated data
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Bb]ackups/
+/[Uu]ser[Ss]ettings/
+/[Bb]uild/
+/[Bb]uilds/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Generated IDE files
+/.vs/
+/.vscode/
+/.idea/
+/*.csproj
+/*.unityproj
+/*.sln
+/*.slnx
+/*.suo
+/*.user
+/*.userprefs
+/*.pidb
+/*.booproj
+/*.svd
+/*.opendb
+/*.VC.db
+/.vsconfig
+
+# OS metadata and crash reports
+.DS_Store
+Thumbs.db
+/sysinfo.txt
+
+# Vendor demo configurations with embedded Wit.ai access tokens
+/Assets/Oculus/Voice/Samples/*/*WitConfiguration.asset
+/Assets/Oculus/Voice/Samples/*/*WitConfiguration.asset.meta
+/Assets/Oculus/Voice/Features/Dictation/Samples/Dictation/*WitConfiguration.asset
+/Assets/Oculus/Voice/Features/Dictation/Samples/Dictation/*WitConfiguration.asset.meta

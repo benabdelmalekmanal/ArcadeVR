@@ -1,0 +1,43 @@
+Pomme rouge (-0.582, 1.211, 1.810) reachable True
+Orange (0.595, 1.121, 1.866) reachable True
+Pastèque (-0.618, 1.281, 1.829) reachable True
+Ananas (0.614, 1.232, 1.751) reachable True
+Kiwi (-0.622, 1.011, 1.784) reachable True
+Banane (0.587, 1.228, 1.772) reachable True
+Fraise (-0.636, 1.034, 1.776) reachable True
+Pomme rouge (0.031, 1.003, 1.809) reachable True
+Orange (0.600, 1.286, 1.769) reachable True
+Pastèque (-0.622, 1.332, 1.777) reachable True
+Ananas (0.019, 1.071, 1.846) reachable True
+Kiwi (0.587, 1.319, 1.759) reachable True
+Banane (-0.643, 1.080, 1.783) reachable True
+Fraise (-0.031, 1.284, 1.850) reachable True
+Pomme rouge (0.619, 1.155, 1.771) reachable True
+Orange (-0.651, 1.160, 1.789) reachable True
+Pastèque (-0.015, 1.193, 1.865) reachable True
+Ananas (0.619, 1.158, 1.766) reachable True
+Kiwi (-0.650, 1.009, 1.761) reachable True
+Banane (0.007, 0.999, 1.804) reachable True
+Fraise (0.624, 1.047, 1.810) reachable True
+Pomme rouge (-0.649, 1.284, 1.761) reachable True
+Orange (0.008, 1.133, 1.854) reachable True
+Ananas (-0.596, 1.112, 1.874) reachable True
+Kiwi (0.033, 1.272, 1.821) reachable True
+Banane (0.578, 1.200, 1.757) reachable True
+Fraise (-0.592, 1.088, 1.769) reachable True
+Pomme rouge (0.010, 1.311, 1.824) reachable True
+Orange (0.624, 1.052, 1.816) reachable True
+Pastèque (-0.615, 1.129, 1.866) reachable True
+Ananas (-0.037, 1.070, 1.832) reachable True
+Kiwi (0.620, 1.110, 1.778) reachable True
+Banane (-0.623, 1.218, 1.747) reachable True
+Pomme rouge (0.639, 1.309, 1.773) reachable True
+Orange (-0.615, 1.193, 1.811) reachable True
+Pastèque (-0.015, 1.255, 1.751) reachable True
+Ananas (0.591, 1.214, 1.842) reachable True
+Kiwi (-0.615, 1.228, 1.820) reachable True
+Banane (0.023, 1.094, 1.761) reachable True
+Fraise (0.599, 1.049, 1.852) reachable True
+Initial Finished; final Playing; elapsed 132,00 s; score 545; cuts 310; lives 3; waves 72
+Apex measured 250; kinds Pomme rouge, Orange, Pastèque, Ananas, Kiwi, Banane, Fraise; Y 0,764 to 1,334; max concurrent 5; countdown zero-fruit samples 536; combo frames 15977
+Cuts observed after left/right simulated hand commands 156/154; first successful hand 0

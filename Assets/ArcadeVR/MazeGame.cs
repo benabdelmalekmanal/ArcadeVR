@@ -160,7 +160,7 @@ namespace ArcadeVR
             if (golden)
             {
                 hasGoldKey = true;
-                objective.text = "Clé dorée trouvée. Continue jusqu’au coffre.";
+                objective.text = "Clé dorée trouvée ! Continuez jusqu'au coffre.";
                 return;
             }
             ordinaryKeys++;

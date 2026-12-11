@@ -14,6 +14,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/ArcadeVR/MazeGame.unity
     guid: 18ff983f9afccaf4084f054a7d21d570
+  - enabled: 1
+    path: Assets/ArcadeVR/FruitNinja/FruitNinjaGame.unity
+    guid: 48288ddde71e86f40b80138555998466
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 6bb6956523cdefe40ba93b4d5e85eea9,
       type: 2}

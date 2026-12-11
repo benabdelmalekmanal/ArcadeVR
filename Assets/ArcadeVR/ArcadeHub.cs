@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.UI;
 
 namespace ArcadeVR
 {
@@ -19,6 +20,55 @@ namespace ArcadeVR
         [SerializeField] Texture2D fruitPreview;
         [SerializeField] Texture2D mysteryPreview;
         [SerializeField] Sprite roundedPanel;
+        [SerializeField] GameObject hubMenu;
+        [SerializeField] Collider mazePlayButton;
+
+#if UNITY_EDITOR
+        [ContextMenu("Bake ArcadeHub menu into scene")]
+        public void BakeMenu()
+        {
+            if (Application.isPlaying || (hubMenu != null && hubMenu.TryGetComponent<TrackedDeviceGraphicRaycaster>(out _)))
+                return;
+
+            UnityEditor.Undo.RecordObject(this, "Bake ArcadeHub menu");
+            if (hubMenu == null)
+            {
+                CreateMenu(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+                UnityEditor.Undo.RegisterCreatedObjectUndo(hubMenu, "Bake ArcadeHub menu");
+            }
+            else
+            {
+                AddTrackedPlayButton();
+            }
+            UnityEditor.EditorUtility.SetDirty(this);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(gameObject.scene);
+        }
+#endif
+
+        void CreateMenu(Font menuFont)
+        {
+            var menu = new ArcadeMenuView(transform, roundedPanel, menuFont);
+            hubMenu = menu.Root;
+            hubMenu.GetComponent<Canvas>().worldCamera = rig.Camera;
+            mazePlayButton = menu.AddCard(-365, "MAZE VR", mazePreview, true);
+            menu.AddCard(0, "FRUIT NINJA VR", fruitPreview);
+            menu.AddCard(365, "MYSTERY GAME", mysteryPreview);
+            AddTrackedPlayButton();
+        }
+
+        void AddTrackedPlayButton()
+        {
+            hubMenu.AddComponent<TrackedDeviceGraphicRaycaster>();
+            var action = mazePlayButton.GetComponentInParent<Image>();
+            action.raycastTarget = true;
+            var button = action.gameObject.AddComponent<Button>();
+            button.targetGraphic = action;
+            button.transition = Selectable.Transition.None;
+
+            // Keep the legacy ray target just behind the UI so it cannot mask a trigger click.
+            var box = (BoxCollider)mazePlayButton;
+            box.center = Vector3.forward * box.size.z;
+        }
 
         static readonly Color Night = new Color(0.034f, 0.048f, 0.085f);
         static readonly Color Panel = new Color(0.12f, 0.19f, 0.26f);
@@ -45,6 +95,7 @@ namespace ArcadeVR
         Text status;
         Text progress;
         bool desktop;
+        bool openingMaze;
         bool finished;
         bool locked;
         int score;
@@ -64,7 +115,32 @@ namespace ArcadeVR
             Write(hud, "+", 26, Paper, 40, 40);
             reticle = hud.gameObject;
             reticle.SetActive(desktop);
+            // The legacy projetvrjeu scene shares this component without a baked menu.
+            if (hubMenu == null)
+                CreateMenu(font);
+            var play = mazePlayButton.GetComponent<XRSimpleInteractable>();
+            var action = mazePlayButton.GetComponentInParent<Image>();
+            Color normal = action.color;
+            action.GetComponent<Button>().onClick.AddListener(PlayMaze);
+            play.selectEntered.AddListener(_ => PlayMaze());
+            play.hoverEntered.AddListener(_ => action.color = ArcadeMenuView.Hover);
+            play.hoverExited.AddListener(_ => action.color = play.isHovered ? ArcadeMenuView.Hover : normal);
             Open(Game.Hub);
+        }
+
+        public void PlayMaze()
+        {
+            if (openingMaze)
+                return;
+            openingMaze = true;
+            StartCoroutine(LoadMazeAfterInput());
+        }
+
+        IEnumerator LoadMazeAfterInput()
+        {
+            // Let the pointer event finish before the scene loader removes the simulator devices.
+            yield return null;
+            MazeGame.Load(MazeGame.ScenePath);
         }
 
         void OnDestroy()
@@ -77,6 +153,8 @@ namespace ArcadeVR
         {
             if (!Application.isEditor || simulator == null)
                 yield break;
+            // Let the XR rig finish initialization before it sees the simulated devices.
+            yield return null;
             simulator.SetActive(true);
             yield return null;
             foreach (var controller in rig.GetComponentsInChildren<ActionBasedController>(true))
@@ -146,8 +224,8 @@ namespace ArcadeVR
                 Destroy(page.gameObject);
             }
             buttons.Clear();
-            page = new GameObject(next.ToString()).transform;
-            page.SetParent(transform, false);
+            page = null;
+            hubMenu.SetActive(next == Game.Hub);
             game = next;
             locked = finished = false;
             turns = score = cursor = 0;
@@ -155,14 +233,12 @@ namespace ArcadeVR
 
             if (game == Game.Hub)
             {
-                var menu = new ArcadeMenuView(page, roundedPanel, font);
-                Action play = () => MazeGame.Load(MazeGame.ScenePath);
-                buttons.Add(menu.AddCard(-365, "MAZE VR", mazePreview, play), play);
-                menu.AddCard(0, "FRUIT NINJA VR", fruitPreview);
-                menu.AddCard(365, "MYSTERY GAME", mysteryPreview);
+                buttons.Add(mazePlayButton, PlayMaze);
                 return;
             }
 
+            page = new GameObject(next.ToString()).transform;
+            page.SetParent(transform, false);
             string title = game == Game.Targets ? "TIR AUX CIBLES" :
                 game == Game.Memory ? "MÉMOIRE LUMINEUSE" : "LANCER D’ANNEAUX";
             Label(title, new Vector3(0,3.76f,5.54f), 6,0.70f,143,Paper);

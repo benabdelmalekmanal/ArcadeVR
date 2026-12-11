@@ -1,0 +1,1 @@
+AudioSource.isPlaying: True; ParticleSystem.particleCount > 0: True

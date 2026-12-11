@@ -1,5 +1,4 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit;
 
@@ -13,7 +12,7 @@ namespace ArcadeVR
         static readonly Color White = new Color32(248, 250, 255, 255);
         static readonly Color Muted = new Color32(182, 193, 214, 255);
         static readonly Color Play = new Color32(20, 91, 115, 255);
-        static readonly Color Hover = new Color32(29, 132, 155, 255);
+        internal static readonly Color Hover = new Color32(29, 132, 155, 255);
         static readonly Color Soon = new Color32(46, 56, 80, 255);
 
         readonly RectTransform canvas;
@@ -36,7 +35,9 @@ namespace ArcadeVR
             AddText(canvas, "Choose your adventure", 0, 256, 1080, 49, 32, Muted);
         }
 
-        internal Collider AddCard(float x, string title, Texture2D preview, Action onPlay = null)
+        internal GameObject Root => canvas.gameObject;
+
+        internal Collider AddCard(float x, string title, Texture2D preview, bool available = false)
         {
             RectTransform card = AddShape(canvas, title + " card", x, -56, 350, 555, Outline).rectTransform;
             AddShape(card, "Card background", 0, 0, 346, 551, Card);
@@ -56,7 +57,6 @@ namespace ArcadeVR
             }
 
             AddText(card, title, -149, -161, 300, 49, 35, White, true, TextAnchor.MiddleLeft);
-            bool available = onPlay != null;
             Image action = AddShape(card, available ? "Available" : "Coming Soon", 0, -228, 330, 58, available ? Play : Soon);
             AddText(action.rectTransform, available ? "PLAY" : "Coming Soon", 0, 0, 310, 52, 30, available ? White : Muted, true);
             if (!available)
@@ -66,10 +66,7 @@ namespace ArcadeVR
             target.transform.SetParent(action.rectTransform, false);
             var collider = target.AddComponent<BoxCollider>();
             collider.size = new Vector3(330, 58, 5);
-            var interactable = target.AddComponent<XRSimpleInteractable>();
-            interactable.selectEntered.AddListener(_ => onPlay());
-            interactable.hoverEntered.AddListener(_ => action.color = Hover);
-            interactable.hoverExited.AddListener(_ => action.color = interactable.isHovered ? Hover : Play);
+            target.AddComponent<XRSimpleInteractable>();
             return collider;
         }
 

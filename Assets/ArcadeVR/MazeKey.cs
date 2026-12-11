@@ -3,16 +3,16 @@ using UnityEngine.XR.Interaction.Toolkit;
 
 namespace ArcadeVR
 {
-    [RequireComponent(typeof(XRSimpleInteractable))]
+    [RequireComponent(typeof(XRGrabInteractable))]
     public sealed class MazeKey : MonoBehaviour
     {
         [SerializeField] MazeGame game;
         [SerializeField] bool golden;
 
-        XRSimpleInteractable interactable;
+        XRGrabInteractable interactable;
         bool collected;
 
-        void Awake() => interactable = GetComponent<XRSimpleInteractable>();
+        void Awake() => interactable = GetComponent<XRGrabInteractable>();
 
         void OnEnable() => interactable.selectEntered.AddListener(OnSelected);
 
@@ -26,6 +26,13 @@ namespace ArcadeVR
                 return;
             collected = true;
             game.RecordKey(golden);
+            // Let the interaction manager finish dispatching the selection before disabling the key.
+            StartCoroutine(HideAfterSelection());
+        }
+
+        System.Collections.IEnumerator HideAfterSelection()
+        {
+            yield return null;
             gameObject.SetActive(false);
         }
     }

@@ -1,0 +1,9 @@
+Game Over at lives 0; cuts 310
+Replay by simulated XR ray: lives 3; fruit 0; score 0
+Moved simulated headset away as 2 fruit launched.
+After out-of-reach fruit landed: lives 3; headset (3.100, 1.376, 0.860)
+Second replay: lives 3; fruit 0; score 0
+Loaded Assets/ArcadeVR/ArcadeHub.unity
+Hub: fruit card did not activate with simulated controller
+UI Press 0 action True
+Hub scene unloaded after simulated trigger.

@@ -9,6 +9,19 @@
 /[Bb]uilds/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
+/Reports/Maze/
+*.apk
+*.aab
+*.tmp
+*.bak
+*.log
+*.keystore
+*.jks
+*.pfx
+*.pem
+.env
+.env.*
+!.env.example
 
 # Generated IDE files
 /.vs/

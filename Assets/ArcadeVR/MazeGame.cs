@@ -5,6 +5,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
+using UnityEngine.XR.Interaction.Toolkit.UI;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Inputs;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
@@ -31,6 +33,8 @@ namespace ArcadeVR
         Transform welcome;
         Collider startButton;
         Text objective;
+        RectTransform menuButton;
+        Material menuMaterial;
         Material panelMaterial;
         Material buttonMaterial;
         ActionBasedContinuousMoveProvider[] movement;
@@ -78,6 +82,7 @@ namespace ArcadeVR
         {
             Destroy(panelMaterial);
             Destroy(buttonMaterial);
+            Destroy(menuMaterial);
         }
 
         void Update()
@@ -99,6 +104,12 @@ namespace ArcadeVR
             if (desktop && Mouse.current?.leftButton.wasPressedThisFrame == true)
             {
                 Transform eye = rig.Camera.transform;
+                if (menuButton != null && menuButton.gameObject.activeInHierarchy &&
+                    RectTransformUtility.RectangleContainsScreenPoint(menuButton, Mouse.current.position.ReadValue(), rig.Camera))
+                {
+                    ReturnToHub();
+                    return;
+                }
                 if (!Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, 4f,
                     Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide))
                     return;
@@ -135,6 +146,63 @@ namespace ArcadeVR
             for (int i = 0; i < movement.Length; i++)
                 movement[i].enabled = movementEnabled[i];
             objective = DrawCameraText("Clé dorée à trouver", -0.21f, 25);
+            CreateMenuButton();
+        }
+
+        void CreateMenuButton()
+        {
+            if (FindObjectOfType<EventSystem>() == null)
+                new GameObject("Maze UI", typeof(EventSystem), typeof(XRUIInputModule));
+
+            var label = DrawText(rig.Camera.transform, "RETOUR AU MENU", 0, 0, 0.64f, 0.15f, 30, true);
+            label.fontStyle = FontStyle.Bold;
+            menuButton = (RectTransform)label.transform.parent;
+            var canvas = menuButton.GetComponent<Canvas>();
+            canvas.worldCamera = rig.Camera;
+            canvas.sortingOrder = 100;
+            var go = menuButton.gameObject;
+            go.AddComponent<TrackedDeviceGraphicRaycaster>();
+            var background = go.AddComponent<Image>();
+            menuMaterial = new Material(Resources.Load<Shader>("MazeMenuOverlay"));
+            background.material = label.material = menuMaterial;
+            background.color = buttonMaterial.color;
+            var button = go.AddComponent<Button>();
+            button.targetGraphic = background;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.5f, 1.1f, 1.2f);
+            button.colors = colors;
+            button.onClick.AddListener(ReturnToHub);
+            PositionMenuButton();
+        }
+
+        void LateUpdate()
+        {
+            if (menuButton != null && menuButton.gameObject.activeSelf)
+                PositionMenuButton();
+        }
+
+        void PositionMenuButton()
+        {
+            var camera = rig.Camera;
+            const float depth = 0.9f;
+            float top = Mathf.Min(0.8f, Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * 0.5f)) * depth;
+            float right = Mathf.Min(top * camera.aspect, 0.8f * depth);
+            menuButton.localPosition = new Vector3(right * 0.68f, top * 0.74f, depth);
+            menuButton.localScale = Vector3.one * (right * 0.51f / menuButton.rect.width);
+        }
+
+        void ReturnToHub()
+        {
+            if (!menuButton.gameObject.activeSelf)
+                return;
+            menuButton.gameObject.SetActive(false);
+            StartCoroutine(ReturnAfterInput());
+        }
+
+        IEnumerator ReturnAfterInput()
+        {
+            yield return null;
+            Load(HubPath);
         }
 
         static int Key(UnityEngine.InputSystem.Controls.KeyControl key,
@@ -197,12 +265,13 @@ namespace ArcadeVR
             if (feedback != null)
                 feedback.gameObject.SetActive(false);
             objective.gameObject.SetActive(false);
+            menuButton.gameObject.SetActive(false);
             result = new GameObject("Résultat du labyrinthe").transform;
             PlacePanel(result);
             DrawPanel(result, 1.22f, 0.49f);
             DrawText(result, "Labyrinthe terminé", 0f, 0.10f, 1.12f, 0.15f, 57).fontStyle = FontStyle.Bold;
-            replay = AddButton(result, "Rejouer", -0.277f, -0.105f, 0.52f, () => Load(ScenePath));
-            back = AddButton(result, "Retour à la salle", 0.277f, -0.105f, 0.52f, () => Load(HubPath));
+            replay = AddButton(result, "REJOUER", -0.277f, -0.105f, 0.52f, () => Load(ScenePath));
+            back = AddButton(result, "RETOUR AU MENU", 0.277f, -0.105f, 0.52f, () => Load(HubPath));
         }
 
         void PlacePanel(Transform panel)
@@ -256,7 +325,7 @@ namespace ArcadeVR
             var interactable = go.AddComponent<XRSimpleInteractable>();
             interactable.selectEntered.AddListener(_ => click());
             buttonCollider.isTrigger = true;
-            DrawText(parent, label, x, y, width - 0.015f, 0.145f, 30, true).fontStyle = FontStyle.Bold;
+            DrawText(parent, label, x, y, width - 0.015f, 0.145f, label == "RETOUR AU MENU" ? 24 : 30, true).fontStyle = FontStyle.Bold;
             return buttonCollider;
         }
 

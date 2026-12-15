@@ -19,7 +19,8 @@ namespace ArcadeVR.ColorRun
         float wallLimit;
         public void BuildPause(Camera view)
         {
-            if (pause && resume && restart) return;
+            if (pause && resume && restart && resume.transform.parent==menu &&
+                restart.transform.parent==menu && pause.transform.parent.parent==menu.parent) return;
             Button Copy(string name,Transform parent,float y)
             {
                 var button=Object.Instantiate(play,parent,false);
@@ -161,6 +162,20 @@ namespace ArcadeVR.ColorRun
             wallLimit=game.grid.Wall-.15f;
             BuildPause(view);
             pausePanel=(RectTransform)pause.transform.parent;
+            foreach (var panel in new[]{menu,pausePanel})
+            {
+                var world=panel.GetComponent<Canvas>();
+                world.renderMode=RenderMode.WorldSpace;
+                world.worldCamera=view;
+                if (!panel.TryGetComponent<TrackedDeviceGraphicRaycaster>(out var caster))
+                    caster=panel.gameObject.AddComponent<TrackedDeviceGraphicRaycaster>();
+                caster.enabled=true;
+                foreach (var button in panel.GetComponentsInChildren<Button>(true))
+                {
+                    button.image.raycastTarget=true;
+                    button.GetComponentInChildren<Text>(true).raycastTarget=false;
+                }
+            }
             pause.onClick.AddListener(game.Pause);
             resume.onClick.AddListener(game.Resume);
             restart.onClick.AddListener(game.Play);
@@ -211,8 +226,8 @@ namespace ArcadeVR.ColorRun
 
         public bool MouseClick()
         {
-            if (!Application.isEditor || Mouse.current?.leftButton.wasPressedThisFrame != true) return false;
-            if (pause.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(
+            if (Mouse.current?.leftButton.wasPressedThisFrame != true) return false;
+            if (pause.isActiveAndEnabled && pause.IsInteractable() && RectTransformUtility.RectangleContainsScreenPoint(
                 (RectTransform)pause.transform,Mouse.current.position.ReadValue(),camera))
             {
                 pause.onClick.Invoke();
@@ -220,7 +235,7 @@ namespace ArcadeVR.ColorRun
             }
             if (!menu.gameObject.activeInHierarchy) return false;
             foreach (var b in menu.GetComponentsInChildren<Button>())
-                if (RectTransformUtility.RectangleContainsScreenPoint((RectTransform)b.transform,
+                if (b.isActiveAndEnabled && b.IsInteractable() && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)b.transform,
                     Mouse.current.position.ReadValue(),camera))
                 {
                     b.onClick.Invoke();

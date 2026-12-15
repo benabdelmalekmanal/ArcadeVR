@@ -41,15 +41,18 @@ namespace ArcadeVR.ColorRun
 
         IEnumerator Start()
         {
-            if (ui.menu && (!ui.HasHearts || grid.surfaces.Length != grid.Size*grid.Size ||
-                !Mathf.Approximately(grid.surfaces[0].transform.localScale.x,grid.pitch-.035f)))
+            if (!ui.menu || !ui.HasHearts || grid.surfaces == null || grid.surfaces.Length != grid.Size*grid.Size ||
+                !grid.surfaces[0] || !Mathf.Approximately(grid.surfaces[0].transform.localScale.x,grid.pitch-.035f))
             {
-                var oldArena = ui.menu.parent.gameObject;
-                oldArena.SetActive(false);
-                Destroy(oldArena);
+                // Serialized menu links may be missing even though the baked arena still exists.
+                var oldArena = transform.Find("Color Run | Eclipse arena") ?? transform.Find("Generated arena");
+                if (oldArena)
+                {
+                    oldArena.gameObject.SetActive(false);
+                    Destroy(oldArena.gameObject);
+                }
                 Build();
             }
-            else if (!ui.menu) Build();
             sound = gameObject.AddComponent<AudioSource>();
             sound.clip = ColorRunAudioManager.LevelComplete();
             damage = ColorRunAudioManager.LifeLost();
@@ -58,6 +61,7 @@ namespace ArcadeVR.ColorRun
             player.Init(rig,grid,neon);
             gloves=GetComponent<ArcadeGloves>();
             gloves.SetDesktop(player.Desktop);
+            player.ShowingMenu(true);
             score = new ColorRunScoreManager(life,difficulty);
             ResetBoard();
             ui.Present(null);
@@ -78,6 +82,7 @@ namespace ArcadeVR.ColorRun
             if (!ready || !running || busy || leaving) return;
             running=false;
             paused=true;
+            Time.timeScale=0;
             player.ShowingMenu(true);
             ui.SetPaused(score);
         }
@@ -85,6 +90,7 @@ namespace ArcadeVR.ColorRun
         public void Resume()
         {
             if (!paused || busy || leaving) return;
+            Time.timeScale=1;
             ui.Hide();
             player.ShowingMenu(false);
             paused=false;
@@ -94,6 +100,7 @@ namespace ArcadeVR.ColorRun
         public void Play()
         {
             if (!ready || running || leaving || busy) return;
+            Time.timeScale=1;
             paused=false;
             sound.Stop();
             score.Restart();
@@ -115,6 +122,7 @@ namespace ArcadeVR.ColorRun
         {
             if (leaving || busy) return;
             leaving = true;
+            Time.timeScale=1;
             StartCoroutine(Return());
         }
 
@@ -122,6 +130,12 @@ namespace ArcadeVR.ColorRun
         {
             yield return null;
             MazeGame.Load(MazeGame.HubPath);
+        }
+
+        void LateUpdate()
+        {
+            // Keep the HUD aligned even during a fade or a step between tiles.
+            if (running && !leaving) ui.PositionPause();
         }
 
         void Update()
@@ -132,6 +146,7 @@ namespace ArcadeVR.ColorRun
             {
                 player.ToggleSimulator(simulatorPrefab);
                 gloves.SetDesktop(player.Desktop);
+                player.ShowingMenu(!running);
                 if (paused) ui.SetPaused(score);
                 else if (!running) ui.Present(null);
                 return;
@@ -185,6 +200,7 @@ namespace ArcadeVR.ColorRun
             busy=true;
             yield return Fade(true);
             player.Place(target);
+            ui.PositionPause();
             graceCell=-1;
             if (score.Touch(board,target,elapsed)) sound.PlayOneShot(damage,volume);
             grid.Paint(board,0,1);
@@ -232,6 +248,7 @@ namespace ArcadeVR.ColorRun
 
         void OnDestroy()
         {
+            if (paused) Time.timeScale=1;
             player.Dispose();
             ui.Dispose();
             if (damage) Destroy(damage);

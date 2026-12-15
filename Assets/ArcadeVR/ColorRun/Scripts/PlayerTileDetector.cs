@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
+using UnityEngine.XR.Interaction.Toolkit.Inputs;
+using UnityEngine.XR.Interaction.Toolkit.UI;
+using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit;
 using Unity.XR.CoreUtils;
@@ -24,6 +27,7 @@ namespace ArcadeVR.ColorRun
         Material beamMaterial;
         GameObject cursor;
         InputAction pauseAction;
+        XRUIInputModule uiInput;
         ArcadeGloves gloves;
         [Range(.04f,.18f)] public float cursorDiameter=.085f;
         [Range(.02f,.5f)] public float mouseSensitivity=.15f;
@@ -32,8 +36,8 @@ namespace ArcadeVR.ColorRun
         public bool PausePressed()
         {
             var k=Keyboard.current;
-            return pauseAction.WasPressedThisFrame() || (desktop && k!=null &&
-                (k.pKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame));
+            return desktop ? k!=null && (k.pKey.wasPressedThisFrame || k.escapeKey.wasPressedThisFrame)
+                : pauseAction.WasPressedThisFrame();
         }
         [Range(.2f,.95f)] public float deadZone = .55f;
 
@@ -56,11 +60,27 @@ namespace ArcadeVR.ColorRun
             if (poseDriver) poseDriver.enabled=Simulating;
             if (!simulator) simulator=Object.Instantiate(prefab);
             simulator.SetActive(Simulating);
+            ConfigureInputMode();
             if (desktop)
             {
                 eye.localPosition=desktopPosition;
                 eye.localRotation=Quaternion.Euler(pitch,0,0);
             }
+        }
+
+        void ConfigureInputMode()
+        {
+            // The desktop pointer is dispatched once by ColorRunUIManager.
+            uiInput.enableMouseInput=false;
+            uiInput.enableXRInput=!desktop;
+            pointer.gameObject.SetActive(!desktop);
+            pointer.enabled=!desktop;
+            if (desktop)
+            {
+                Cursor.lockState=CursorLockMode.None;
+                Cursor.visible=true;
+            }
+            pressed=turning=false;
         }
 
         public void Configure(XROrigin origin)
@@ -82,8 +102,17 @@ namespace ArcadeVR.ColorRun
         {
             Configure(origin);
             rig = origin;
+            var root=origin.transform.root;
+            uiInput=root.GetComponentInChildren<XRUIInputModule>(true);
+            // The grid owns movement. Do not let the starter rig switch the
+            // right ray to teleport mode when the stick is used to turn.
+            foreach (var modality in root.GetComponentsInChildren<XRInputModalityManager>(true))
+                modality.enabled=false;
+            foreach (var manager in root.GetComponentsInChildren<ActionBasedControllerManager>(true))
+                manager.enabled=false;
             foreach (var hand in new[]{leftHand,rightHand})
             {
+                hand.gameObject.SetActive(true);
                 hand.enableInputTracking=true;
                 hand.enableInputActions=true;
                 hand.hideControllerModel=true;
@@ -91,6 +120,9 @@ namespace ArcadeVR.ColorRun
                     interactor.hideControllerOnSelect=false;
             }
             pointer.enableUIInteraction=true;
+            pointer.lineType=XRRayInteractor.LineType.StraightLine;
+            pointer.maxRaycastDistance=aimDistance;
+            rightHand.uiPressAction.action.Enable();
             lines=origin.GetComponentsInChildren<XRInteractorLineVisual>(true);
             menuLine=pointer.GetComponent<XRInteractorLineVisual>();
             ShowingRays(true);
@@ -114,7 +146,9 @@ namespace ArcadeVR.ColorRun
             eye = rig.Camera.transform;
             foreach (var p in rig.transform.root.GetComponentsInChildren<LocomotionProvider>(true))
                 p.enabled = false;
-            desktop = Application.isEditor && !Device.GetDeviceAtXRNode(XRNode.Head).isValid;
+            desktop = (Application.isEditor || !Application.isMobilePlatform) &&
+                !XRSettings.isDeviceActive && !Device.GetDeviceAtXRNode(XRNode.Head).isValid;
+            ConfigureInputMode();
             if (desktop)
             {
                 foreach (var b in eye.GetComponents<MonoBehaviour>())
@@ -157,7 +191,7 @@ namespace ArcadeVR.ColorRun
 
         void ShowingRays(bool visible)
         {
-            foreach (var line in lines) line.enabled=visible && line==menuLine;
+            foreach (var line in lines) line.enabled=!desktop && visible && line==menuLine;
         }
 
         public void Dispose()
@@ -171,7 +205,6 @@ namespace ArcadeVR.ColorRun
             beam.enabled=false;
             cursor.SetActive(false);
             bool pointingAtPause=!desktop && pointer.TryGetCurrentUIRaycastResult(out var uiHit) && uiHit.gameObject;
-            if (menuLine) menuLine.enabled=pointingAtPause;
             if (pointingAtPause) return -1;
             if (!desktop && !Simulating && (!rightHand.isActiveAndEnabled || !Device.GetDeviceAtXRNode(XRNode.RightHand).isValid))
                 return -1;
@@ -250,6 +283,7 @@ namespace ArcadeVR.ColorRun
                 end += correction;
             }
             int target=Aim(board);
+            if (menuLine) menuLine.enabled=!desktop && !beam.enabled;
             bool click = desktop && Mouse.current?.leftButton.wasPressedThisFrame == true;
             bool travel = target >= 0 && (click || (button && !pressed));
             pressed = button;

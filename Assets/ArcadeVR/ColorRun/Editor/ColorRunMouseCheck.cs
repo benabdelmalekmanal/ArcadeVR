@@ -149,18 +149,27 @@ namespace ArcadeVR.ColorRun
             {
                 var cells=color=="green" ? board.Green : color=="blue" ? board.Blue :
                     color=="red" ? board.Red : board.Black;
-                int target=-1;
-                float far=0;
-                foreach (int cell in cells)
+                int target;
+                deadline=Time.realtimeSinceStartup+8;
+                do
                 {
-                    float d=Vector3.Distance(cam.transform.position,game.grid.surfaces[cell].transform.position);
-                    if (d>far && cell!=game.player.Cell()) { far=d; target=cell; }
-                }
-                var center=game.grid.surfaces[target].transform.position+Vector3.up*.035f;
-                cam.transform.LookAt(center);
-                pos=cam.WorldToScreenPoint(center);
-                Send(pos,false);
-                yield return null;
+                    target=-1;
+                    float far=0;
+                    foreach (int cell in cells)
+                    {
+                        float d=Vector3.Distance(cam.transform.position,game.grid.surfaces[cell].transform.position);
+                        if (d>far && cell!=game.player.Cell()) { far=d; target=cell; }
+                    }
+                    if (target<0 || Time.realtimeSinceStartup>=deadline)
+                        throw new Exception("No stable target for "+color);
+                    var center=game.grid.surfaces[target].transform.position+Vector3.up*.035f;
+                    cam.transform.LookAt(center);
+                    pos=cam.WorldToScreenPoint(center);
+                    Send(pos,false);
+                    yield return null;
+                    // The wave can change during the hover frame, before mouse-down.
+                    if (!cells.Contains(target)) Debug.Log("[MouseCheck] Wave changed before click, aiming again");
+                } while (!cells.Contains(target));
                 var cursor=GameObject.Find("Tile cursor");
                 Require(cursor!=null,color+" hover cursor");
                 var hit=cursor.transform.position;
@@ -175,7 +184,8 @@ namespace ArcadeVR.ColorRun
                 if (color=="red") lives--;
                 if (color=="blue") points++;
                 Require(game.player.Cell()==target && !Field<bool>("busy"),$"{color} movement, no relocation: expected {target}, actual {game.player.Cell()}");
-                Require(score.Total==points && score.Life.Lives==lives,color+" total "+points+" lives "+lives);
+                Require(score.Total==points && score.Life.Lives==lives,
+                    $"{color} total {score.Total}/{points} lives {score.Life.Lives}/{lives}");
                 Require(Field<DynamicColorController>("board").Blue.Count==5,"five blue tiles");
             }
             Require(score.Level.CurrentLevel==2 && score.Level.TargetScore==15 && score.Points==0 &&

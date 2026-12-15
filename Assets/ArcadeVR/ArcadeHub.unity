@@ -134,7 +134,7 @@ GameObject:
   - component: {fileID: 179632617}
   - component: {fileID: 179632616}
   m_Layer: 0
-  m_Name: Coming Soon
+  m_Name: Available
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -173,8 +173,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.18039216, g: 0.21960784, b: 0.3137255, a: 1}
-  m_RaycastTarget: 0
+  m_Color: {r: 0.078431375, g: 0.35686275, b: 0.4509804, a: 1}
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -699,7 +699,7 @@ MonoBehaviour:
   simulator: {fileID: 550367150}
   mazePreview: {fileID: 2800000, guid: b6a431cf0a250a24d95c6b0ef4e81096, type: 3}
   fruitPreview: {fileID: 2800000, guid: fce38837df3b8ac4f97c55104520ddf8, type: 3}
-  mysteryPreview: {fileID: 2800000, guid: ff1b23436a9234840acc2e00e5343017, type: 3}
+  colorRunPreview: {fileID: 21300000, guid: ac40fa1efcee9094298d6cb53d8d3840, type: 3}
   roundedPanel: {fileID: 21300000, guid: 1e4351fe1999fd94cbc1bce01c0a7978, type: 3}
   hubMenu: {fileID: 1988938124}
   mazePlayButton: {fileID: 2006626041}
@@ -1126,7 +1126,7 @@ GameObject:
   - component: {fileID: 1102384600}
   - component: {fileID: 1102384599}
   m_Layer: 0
-  m_Name: Coming Soon
+  m_Name: PLAY
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1164,7 +1164,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.7137255, g: 0.75686276, b: 0.8392157, a: 1}
+  m_Color: {r: 0.972549, g: 0.98039216, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1184,7 +1184,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Coming Soon
+  m_Text: PLAY
 --- !u!222 &1102384600
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1487,12 +1487,12 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: ff1b23436a9234840acc2e00e5343017, type: 3}
+  m_Texture: {fileID: 2800000, guid: ac40fa1efcee9094298d6cb53d8d3840, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.08227849
+    x: 0.3049
     y: 0
-    width: 0.835443
+    width: 0.4702
     height: 1
 --- !u!222 &1575860655
 CanvasRenderer:
@@ -2336,7 +2336,7 @@ GameObject:
   - component: {fileID: 2003542786}
   - component: {fileID: 2003542785}
   m_Layer: 0
-  m_Name: MYSTERY GAME card
+  m_Name: COLOR RUN VR card
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2571,7 +2571,7 @@ GameObject:
   - component: {fileID: 2132944353}
   - component: {fileID: 2132944352}
   m_Layer: 0
-  m_Name: MYSTERY GAME
+  m_Name: COLOR RUN VR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2629,7 +2629,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: MYSTERY GAME
+  m_Text: COLOR RUN VR
 --- !u!222 &2132944353
 CanvasRenderer:
   m_ObjectHideFlags: 0

@@ -18,7 +18,7 @@ namespace ArcadeVR
         [SerializeField] GameObject simulator;
         [SerializeField] Texture2D mazePreview;
         [SerializeField] Texture2D fruitPreview;
-        [SerializeField] Texture2D mysteryPreview;
+        [SerializeField] Sprite colorRunPreview;
         [SerializeField] Sprite roundedPanel;
         [SerializeField] GameObject hubMenu;
         [SerializeField] Collider mazePlayButton;
@@ -52,7 +52,7 @@ namespace ArcadeVR
             hubMenu.GetComponent<Canvas>().worldCamera = rig.Camera;
             mazePlayButton = menu.AddCard(-365, "MAZE VR", mazePreview, true);
             menu.AddCard(0, "FRUIT NINJA VR", fruitPreview);
-            menu.AddCard(365, "MYSTERY GAME", mysteryPreview);
+            menu.AddCard(365, "COLOR RUN VR", colorRunPreview ? colorRunPreview.texture : null);
             AddTrackedPlayButton();
         }
 
@@ -95,7 +95,8 @@ namespace ArcadeVR
         Text status;
         Text progress;
         bool desktop;
-        bool openingMaze;
+        bool openingGame;
+        RectTransform colorRunAction;
         bool finished;
         bool locked;
         int score;
@@ -125,22 +126,44 @@ namespace ArcadeVR
             play.selectEntered.AddListener(_ => PlayMaze());
             play.hoverEntered.AddListener(_ => action.color = ArcadeMenuView.Hover);
             play.hoverExited.AddListener(_ => action.color = play.isHovered ? ArcadeMenuView.Hover : normal);
+            BindColorRun();
             Open(Game.Hub);
         }
 
-        public void PlayMaze()
+        void BindColorRun()
         {
-            if (openingMaze)
-                return;
-            openingMaze = true;
-            StartCoroutine(LoadMazeAfterInput());
+            var card = hubMenu.transform.Find("COLOR RUN VR card");
+            if (!card) return;
+            ColorRun.HubCard.Style(hubMenu.transform, colorRunPreview);
+            var action = (card.Find("Available") ?? card.Find("Coming Soon")).GetComponent<Image>();
+            action.name = "Available";
+            colorRunAction = action.rectTransform;
+            action.raycastTarget = true;
+            action.color = new Color32(20, 91, 115, 255);
+            var label = action.GetComponentInChildren<Text>();
+            label.text = "PLAY";
+            label.color = new Color32(248, 250, 255, 255);
+            var button = action.gameObject.AddComponent<Button>();
+            button.targetGraphic = action;
+            button.onClick.AddListener(PlayColorRun);
         }
 
-        IEnumerator LoadMazeAfterInput()
+        public void PlayMaze() => OpenScene(MazeGame.ScenePath);
+        void PlayColorRun() => OpenScene(ColorRun.ColorRunGameManager.ScenePath);
+
+        void OpenScene(string path)
+        {
+            if (openingGame)
+                return;
+            openingGame = true;
+            StartCoroutine(LoadAfterInput(path));
+        }
+
+        IEnumerator LoadAfterInput(string path)
         {
             // Let the pointer event finish before the scene loader removes the simulator devices.
             yield return null;
-            MazeGame.Load(MazeGame.ScenePath);
+            MazeGame.Load(path);
         }
 
         void OnDestroy()
@@ -196,6 +219,13 @@ namespace ArcadeVR
             if (!desktop || Mouse.current?.leftButton.wasPressedThisFrame != true)
                 return;
             Transform eye = rig.Camera.transform;
+            if (game == Game.Hub && colorRunAction &&
+                (RectTransformUtility.RectangleContainsScreenPoint(colorRunAction, Mouse.current.position.ReadValue(), rig.Camera) ||
+                 RectTransformUtility.RectangleContainsScreenPoint(colorRunAction, rig.Camera.pixelRect.center, rig.Camera)))
+            {
+                PlayColorRun();
+                return;
+            }
             if (Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, 18f) &&
                 buttons.TryGetValue(hit.collider, out Action press))
                 press();

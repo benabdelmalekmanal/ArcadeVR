@@ -74,7 +74,8 @@ namespace ArcadeVR.ColorRun
                 }
                 var hub = UnityEngine.Object.FindObjectOfType<ArcadeHub>();
                 var menu = hub.transform.Find("ARCADE VR menu");
-                var button = menu.Find(Cards[index]+" card/Available").GetComponent<Button>();
+                // FruitHubEntry attaches its button to the original "Coming Soon" child.
+                var button = menu.Find(Cards[index]+" card").GetComponentInChildren<Button>();
                 var canvas = menu.GetComponent<Canvas>();
                 if (!button.IsInteractable() || !button.image.raycastTarget ||
                     canvas.renderMode!=RenderMode.WorldSpace || !canvas.worldCamera ||

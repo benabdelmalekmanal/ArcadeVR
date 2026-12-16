@@ -1,0 +1,125 @@
+﻿[Whack] PASS scene, simulator and menu
+[Whack] PASS XR UI and trigger
+[Whack] PASS HOW TO PLAY at (320.00, 317.31, 2.19) mode Help
+[Whack] PASS RETURN TO MENU at (320.00, 312.91, 2.20) mode Menu
+[Whack] PASS PLAY at (227.52, 317.31, 2.19) mode Playing
+[Whack] PASS PAUSE at (320.00, 317.31, 2.19) mode Paused
+[Whack] PASS freeze
+[Whack] PASS RESUME at (227.52, 317.31, 2.19) mode Playing
+[Whack] PASS mouse bonus and single hit
+[Whack] PASS visible hole 0
+[Whack] PASS visible hole 1
+[Whack] PASS visible hole 2
+[Whack] PASS visible hole 3
+[Whack] PASS visible hole 4
+[Whack] PASS visible hole 5
+[Whack] PASS visible hole 6
+[Whack] PASS visible hole 7
+[Whack] PASS visible hole 8
+[Whack] PASS life protection and points
+[Whack] PASS game over
+[Whack] PASS restart
+[Whack] PASS Escape Paused
+[Whack] PASS Escape Playing
+[Whack] PASS miss and limit 0
+[Whack] PASS level 1
+[Whack] PASS miss and limit 1
+[Whack] PASS level 2
+[Whack] PASS miss and limit 2
+[Whack] PASS level 3
+[Whack] PASS miss and limit 3
+[Whack] PASS level 4
+[Whack] PASS miss and limit 4
+[Whack] PASS level 5
+[Whack] PASS miss and limit 5
+[Whack] PASS level 6
+[Whack] PASS miss and limit 6
+[Whack] PASS level 7
+[Whack] PASS miss and limit 7
+[Whack] PASS level 8
+[Whack] PASS miss and limit 8
+[Whack] PASS level 9
+[Whack] PASS miss and limit 9
+[Whack] PASS level 10
+[Whack] PASS victory and record
+[Whack] PASS F6 simulator True
+[Whack] PASS F6 simulator False
+[Whack] ALL PASSED
+[Whack] PASS ArcadeHub return
+Color Run rules passed
+[MouseCheck] Entering Play Mode
+[MouseCheck] PASS desktop ready
+[MouseCheck] PASS PLAY consumed
+[MouseCheck] PASS PAUSE consumed
+[MouseCheck] PASS RESUME consumed
+[MouseCheck] PASS green spawn before red wave
+[MouseCheck] PASS green safe and grace period active
+[MouseCheck] PASS stationary damage, no relocation
+[MouseCheck] PASS continuous red contact costs one life
+[MouseCheck] PASS red hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS red movement, no relocation: expected 80, actual 80
+[MouseCheck] PASS red total 0 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS green hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS green movement, no relocation: expected 1, actual 1
+[MouseCheck] PASS green total 0 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS black hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS black movement, no relocation: expected 70, actual 70
+[MouseCheck] PASS black total 0 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS blue hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS blue movement, no relocation: expected 63, actual 63
+[MouseCheck] PASS blue total 1 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS blue hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS blue movement, no relocation: expected 17, actual 17
+[MouseCheck] PASS blue total 2 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS blue hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS blue movement, no relocation: expected 63, actual 63
+[MouseCheck] PASS blue total 3 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS blue hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS blue movement, no relocation: expected 5, actual 5
+[MouseCheck] PASS blue total 4 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS blue hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS blue movement, no relocation: expected 72, actual 72
+[MouseCheck] PASS blue total 5 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS blue hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS blue movement, no relocation: expected 6, actual 6
+[MouseCheck] PASS blue total 6 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS blue hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS blue movement, no relocation: expected 72, actual 72
+[MouseCheck] PASS blue total 7 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS blue hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS blue movement, no relocation: expected 5, actual 5
+[MouseCheck] PASS blue total 8 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS blue hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS blue movement, no relocation: expected 72, actual 72
+[MouseCheck] PASS blue total 9 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS blue hover cursor
+[MouseCheck] PASS cursor on target
+[MouseCheck] PASS blue movement, no relocation: expected 6, actual 6
+[MouseCheck] PASS blue total 10 lives 3
+[MouseCheck] PASS five blue tiles
+[MouseCheck] PASS automatic level 2
+[MouseCheck] ALL PASSED

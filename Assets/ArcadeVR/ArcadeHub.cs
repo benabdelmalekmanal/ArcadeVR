@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using Unity.XR.CoreUtils;
@@ -18,7 +18,7 @@ namespace ArcadeVR
         [SerializeField] GameObject simulator;
         [SerializeField] Texture2D mazePreview;
         [SerializeField] Texture2D fruitPreview;
-        [SerializeField] Sprite colorRunPreview;
+        [SerializeField] Texture2D whackPreview;
         [SerializeField] Sprite roundedPanel;
         [SerializeField] GameObject hubMenu;
         [SerializeField] Collider mazePlayButton;
@@ -52,7 +52,7 @@ namespace ArcadeVR
             hubMenu.GetComponent<Canvas>().worldCamera = rig.Camera;
             mazePlayButton = menu.AddCard(-365, "MAZE VR", mazePreview, true);
             menu.AddCard(0, "FRUIT NINJA VR", fruitPreview);
-            menu.AddCard(365, "COLOR RUN VR", colorRunPreview ? colorRunPreview.texture : null);
+            menu.AddCard(365, "WHACK-A-MOLE VR", whackPreview);
             AddTrackedPlayButton();
         }
 
@@ -96,7 +96,7 @@ namespace ArcadeVR
         Text progress;
         bool desktop;
         bool openingGame;
-        RectTransform colorRunAction;
+        RectTransform whackAction;
         bool finished;
         bool locked;
         int score;
@@ -126,18 +126,35 @@ namespace ArcadeVR
             play.selectEntered.AddListener(_ => PlayMaze());
             play.hoverEntered.AddListener(_ => action.color = ArcadeMenuView.Hover);
             play.hoverExited.AddListener(_ => action.color = play.isHovered ? ArcadeMenuView.Hover : normal);
-            BindColorRun();
+            BindWhack();
             Open(Game.Hub);
         }
 
-        void BindColorRun()
+        void BindWhack()
         {
-            var card = hubMenu.transform.Find("COLOR RUN VR card");
+            var card = hubMenu.transform.Find("WHACK-A-MOLE VR card");
             if (!card) return;
-            ColorRun.HubCard.Style(hubMenu.transform, colorRunPreview);
+            var preview = card.GetComponentInChildren<RawImage>(true);
+            if (whackPreview) preview.texture = whackPreview;
+            // Fit the entire landscape artwork inside the existing card.
+            preview.uvRect = new Rect(0, 0, 1, 1);
+            var frame = (RectTransform)preview.transform.parent;
+            frame.sizeDelta = preview.rectTransform.sizeDelta = new Vector2(330, 198);
+            frame.anchoredPosition = Vector2.up * 143;
+            var title = card.Find("WHACK-A-MOLE VR").GetComponent<Text>();
+            title.fontSize = 29;
+            title.rectTransform.anchoredPosition = new Vector2(-149, -6);
+            var description = Instantiate(title, card);
+            description.name = "Description";
+            description.fontStyle = FontStyle.Normal;
+            description.fontSize = 21;
+            description.color = new Color32(182, 193, 214, 255);
+            description.rectTransform.sizeDelta = new Vector2(300, 120);
+            description.rectTransform.anchoredPosition = new Vector2(-149, -105);
+            description.text = "Hit the moles across 10 levels.\nGold scores 5 points.\nAvoid red to keep your lives!";
             var action = (card.Find("Available") ?? card.Find("Coming Soon")).GetComponent<Image>();
             action.name = "Available";
-            colorRunAction = action.rectTransform;
+            whackAction = action.rectTransform;
             action.raycastTarget = true;
             action.color = new Color32(20, 91, 115, 255);
             var label = action.GetComponentInChildren<Text>();
@@ -145,11 +162,11 @@ namespace ArcadeVR
             label.color = new Color32(248, 250, 255, 255);
             var button = action.gameObject.AddComponent<Button>();
             button.targetGraphic = action;
-            button.onClick.AddListener(PlayColorRun);
+            button.onClick.AddListener(PlayWhack);
         }
 
         public void PlayMaze() => OpenScene(MazeGame.ScenePath);
-        void PlayColorRun() => OpenScene(ColorRun.ColorRunGameManager.ScenePath);
+        void PlayWhack() => OpenScene(WhackAMole.WhackAMoleGameManager.SceneName);
 
         void OpenScene(string path)
         {
@@ -163,7 +180,17 @@ namespace ArcadeVR
         {
             // Let the pointer event finish before the scene loader removes the simulator devices.
             yield return null;
-            MazeGame.Load(path);
+            if (path != WhackAMole.WhackAMoleGameManager.SceneName)
+            {
+                MazeGame.Load(path);
+                yield break;
+            }
+
+            // Release the hub simulated devices before the game chooses PC or headset input.
+            foreach (var modality in rig.transform.root.GetComponentsInChildren<UnityEngine.XR.Interaction.Toolkit.Inputs.XRInputModalityManager>())
+                modality.enabled = false;
+            if (simulator) simulator.SetActive(false);
+            WhackAMole.WhackAMoleGameManager.Launch();
         }
 
         void OnDestroy()
@@ -219,11 +246,11 @@ namespace ArcadeVR
             if (!desktop || Mouse.current?.leftButton.wasPressedThisFrame != true)
                 return;
             Transform eye = rig.Camera.transform;
-            if (game == Game.Hub && colorRunAction &&
-                (RectTransformUtility.RectangleContainsScreenPoint(colorRunAction, Mouse.current.position.ReadValue(), rig.Camera) ||
-                 RectTransformUtility.RectangleContainsScreenPoint(colorRunAction, rig.Camera.pixelRect.center, rig.Camera)))
+            if (game == Game.Hub && whackAction &&
+                (RectTransformUtility.RectangleContainsScreenPoint(whackAction, Mouse.current.position.ReadValue(), rig.Camera) ||
+                 RectTransformUtility.RectangleContainsScreenPoint(whackAction, rig.Camera.pixelRect.center, rig.Camera)))
             {
-                PlayColorRun();
+                PlayWhack();
                 return;
             }
             if (Physics.Raycast(eye.position, eye.forward, out RaycastHit hit, 18f) &&

@@ -699,7 +699,7 @@ MonoBehaviour:
   simulator: {fileID: 550367150}
   mazePreview: {fileID: 2800000, guid: b6a431cf0a250a24d95c6b0ef4e81096, type: 3}
   fruitPreview: {fileID: 2800000, guid: fce38837df3b8ac4f97c55104520ddf8, type: 3}
-  colorRunPreview: {fileID: 21300000, guid: ac40fa1efcee9094298d6cb53d8d3840, type: 3}
+  whackPreview: {fileID: 2800000, guid: fe274b5adea84063b2ea987cc0000043, type: 3}
   roundedPanel: {fileID: 21300000, guid: 1e4351fe1999fd94cbc1bce01c0a7978, type: 3}
   hubMenu: {fileID: 1988938124}
   mazePlayButton: {fileID: 2006626041}
@@ -834,8 +834,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 67}
-  m_SizeDelta: {x: 330, y: 395}
+  m_AnchoredPosition: {x: 0, y: 143}
+  m_SizeDelta: {x: 330, y: 198}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &878697571
 MonoBehaviour:
@@ -1465,7 +1465,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 330, y: 395}
+  m_SizeDelta: {x: 330, y: 198}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1575860654
 MonoBehaviour:
@@ -1487,12 +1487,12 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: ac40fa1efcee9094298d6cb53d8d3840, type: 3}
+  m_Texture: {fileID: 2800000, guid: fe274b5adea84063b2ea987cc0000043, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0.3049
+    x: 0
     y: 0
-    width: 0.4702
+    width: 1
     height: 1
 --- !u!222 &1575860655
 CanvasRenderer:
@@ -2336,7 +2336,7 @@ GameObject:
   - component: {fileID: 2003542786}
   - component: {fileID: 2003542785}
   m_Layer: 0
-  m_Name: COLOR RUN VR card
+  m_Name: WHACK-A-MOLE VR card
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2571,7 +2571,7 @@ GameObject:
   - component: {fileID: 2132944353}
   - component: {fileID: 2132944352}
   m_Layer: 0
-  m_Name: COLOR RUN VR
+  m_Name: WHACK-A-MOLE VR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2593,7 +2593,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -149, y: -161}
+  m_AnchoredPosition: {x: -149, y: -6}
   m_SizeDelta: {x: 300, y: 49}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &2132944352
@@ -2618,7 +2618,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 35
+    m_FontSize: 29
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -2629,7 +2629,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: COLOR RUN VR
+  m_Text: WHACK-A-MOLE VR
 --- !u!222 &2132944353
 CanvasRenderer:
   m_ObjectHideFlags: 0

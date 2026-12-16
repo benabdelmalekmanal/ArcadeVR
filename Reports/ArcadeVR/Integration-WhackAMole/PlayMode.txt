@@ -1,0 +1,94 @@
+﻿[Integration] PASS three cards
+[Integration] PASS XR UI and ray
+[Integration] PASS original cover
+[Integration] PASS third card geometry
+[Integration] PASS MAZE VR
+[Integration] PASS pointer Available
+[Integration] PASS loaded MazeGame
+[Integration] PASS three cards
+[Integration] PASS XR UI and ray
+[Integration] PASS original cover
+[Integration] PASS third card geometry
+[Integration] PASS FRUIT NINJA VR
+[Integration] PASS pointer Coming Soon
+[Integration] PASS loaded FruitNinjaGame
+[Integration] PASS three cards
+[Integration] PASS XR UI and ray
+[Integration] PASS original cover
+[Integration] PASS third card geometry
+[Integration] PASS WHACK-A-MOLE VR
+[Integration] PASS pointer Available
+[Integration] PASS loaded WhackAMole
+[Integration] PASS pointer PLAY
+[Integration] PASS PLAY
+[Integration] PASS pointer PAUSE
+[Integration] PASS PAUSE
+[Integration] PASS pointer RESUME
+[Integration] PASS RESUME
+[Integration] PASS pointer PAUSE
+[Integration] PASS PAUSE
+[Integration] PASS pointer RESTART
+[Integration] PASS RESTART
+[Integration] PASS restart state
+[Integration] PASS pointer PAUSE
+[Integration] PASS PAUSE
+[Integration] PASS pointer RETURN TO MENU
+[Integration] PASS three cards
+[Integration] PASS XR UI and ray
+[Integration] PASS original cover
+[Integration] PASS third card geometry
+[Integration] PASS RETURN TO MENU
+[Whack] PASS scene, simulator and menu
+[Whack] PASS XR UI and trigger
+[Whack] PASS HOW TO PLAY at (320.00, 317.31, 2.19) mode Help
+[Whack] PASS RETURN TO MENU at (320.00, 312.91, 2.20) mode Menu
+[Whack] PASS PLAY at (227.52, 317.31, 2.19) mode Playing
+[Whack] PASS PAUSE at (320.00, 317.31, 2.19) mode Paused
+[Whack] PASS freeze
+[Whack] PASS RESUME at (227.52, 317.31, 2.19) mode Playing
+[Whack] PASS mouse bonus and single hit
+[Whack] PASS visible hole 0
+[Whack] PASS visible hole 1
+[Whack] PASS visible hole 2
+[Whack] PASS visible hole 3
+[Whack] PASS visible hole 4
+[Whack] PASS visible hole 5
+[Whack] PASS visible hole 6
+[Whack] PASS visible hole 7
+[Whack] PASS visible hole 8
+[Whack] PASS life protection and points
+[Whack] PASS game over
+[Whack] PASS restart
+[Whack] PASS Escape Paused
+[Whack] PASS Escape Playing
+[Whack] PASS miss and limit 0
+[Whack] PASS level 1
+[Whack] PASS miss and limit 1
+[Whack] PASS level 2
+[Whack] PASS miss and limit 2
+[Whack] PASS level 3
+[Whack] PASS miss and limit 3
+[Whack] PASS level 4
+[Whack] PASS miss and limit 4
+[Whack] PASS level 5
+[Whack] PASS miss and limit 5
+[Whack] PASS level 6
+[Whack] PASS miss and limit 6
+[Whack] PASS level 7
+[Whack] PASS miss and limit 7
+[Whack] PASS level 8
+[Whack] PASS miss and limit 8
+[Whack] PASS level 9
+[Whack] PASS miss and limit 9
+[Whack] PASS level 10
+[Whack] PASS victory and record
+[Whack] PASS F6 simulator True
+[Whack] PASS F6 simulator False
+[Whack] ALL PASSED
+[Whack] PASS ArcadeHub return
+hub - Invalid Layer Index : 876
+Animator is not playing an AnimatorController
+Invalid Layer Index '-1'
+whack - Invalid Layer Index : 184
+Animator is not playing an AnimatorController
+Invalid Layer Index '-1'

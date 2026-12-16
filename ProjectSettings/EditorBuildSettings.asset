@@ -18,8 +18,8 @@ EditorBuildSettings:
     path: Assets/ArcadeVR/FruitNinja/FruitNinjaGame.unity
     guid: 48288ddde71e86f40b80138555998466
   - enabled: 1
-    path: Assets/ArcadeVR/ColorRun/Scenes/ColorRun.unity
-    guid: 5665b8832a20403ead158db906e4f475
+    path: Assets/ArcadeVR/WhackAMole/Scenes/WhackAMole.unity
+    guid: fe274b5adea84063b2ea987cc0000004
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: 6bb6956523cdefe40ba93b4d5e85eea9,
       type: 2}

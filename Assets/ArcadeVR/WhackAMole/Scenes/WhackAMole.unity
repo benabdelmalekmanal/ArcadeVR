@@ -1,0 +1,93 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100
+GameObject:
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 101}
+  - component: {fileID: 102}
+  m_Name: WHACK-A-MOLE VR
+  m_TagString: Untagged
+  m_IsActive: 1
+--- !u!4 &101
+Transform:
+  m_GameObject: {fileID: 100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_Children: []
+  m_Father: {fileID: 0}
+--- !u!114 &102
+MonoBehaviour:
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: fe274b5adea84063b2ea987cc0000001, type: 3}
+  setup: {fileID: 7313654230448209575, guid: 895f6f3c2d334633b5800312285058d2, type: 3}
+  simulator: {fileID: 6598815579406187037, guid: 18ddb545287c546e19cc77dc9fbb2189, type: 3}
+  left: {fileID: 143668, guid: e6ba3498ffa1e534b91a07264266e6b8, type: 3}
+  right: {fileID: 195418, guid: ba1fa4a8c66106b4988c88fe4b8e8502, type: 3}
+  glove: {fileID: 4800000, guid: fe274b5adea84063b2ea987cc0000002, type: 3}
+  toon: {fileID: 4800000, guid: fe274b5adea84063b2ea987cc0000003, type: 3}
+  drop: 0.68
+  stages:
+  - goal: 20
+    seconds: 3
+    limit: 1
+    red: 0.080
+    gold: 0.14
+    interval: 0.45
+  - goal: 35
+    seconds: 2.5
+    limit: 2
+    red: 0.105
+    gold: 0.14
+    interval: 0.42
+  - goal: 50
+    seconds: 2
+    limit: 2
+    red: 0.130
+    gold: 0.14
+    interval: 0.36
+  - goal: 65
+    seconds: 1.5
+    limit: 3
+    red: 0.155
+    gold: 0.14
+    interval: 0.29
+  - goal: 80
+    seconds: 1.2
+    limit: 3
+    red: 0.180
+    gold: 0.14
+    interval: 0.23
+  - goal: 95
+    seconds: 1
+    limit: 4
+    red: 0.205
+    gold: 0.14
+    interval: 0.18
+  - goal: 110
+    seconds: 0.8
+    limit: 4
+    red: 0.230
+    gold: 0.14
+    interval: 0.14
+  - goal: 125
+    seconds: 0.7
+    limit: 5
+    red: 0.255
+    gold: 0.14
+    interval: 0.11
+  - goal: 140
+    seconds: 0.6
+    limit: 5
+    red: 0.280
+    gold: 0.14
+    interval: 0.09
+  - goal: 155
+    seconds: 0.5
+    limit: 5
+    red: 0.305
+    gold: 0.14
+    interval: 0.08

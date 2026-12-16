@@ -136,30 +136,40 @@ namespace ArcadeVR
             if (!card) return;
             var preview = card.GetComponentInChildren<RawImage>(true);
             if (whackPreview) preview.texture = whackPreview;
-            // Fit the entire landscape artwork inside the existing card.
-            preview.uvRect = new Rect(0, 0, 1, 1);
-            var frame = (RectTransform)preview.transform.parent;
-            frame.sizeDelta = preview.rectTransform.sizeDelta = new Vector2(330, 198);
-            frame.anchoredPosition = Vector2.up * 143;
-            var title = card.Find("WHACK-A-MOLE VR").GetComponent<Text>();
-            title.fontSize = 29;
-            title.rectTransform.anchoredPosition = new Vector2(-149, -6);
-            var description = Instantiate(title, card);
-            description.name = "Description";
-            description.fontStyle = FontStyle.Normal;
-            description.fontSize = 21;
-            description.color = new Color32(182, 193, 214, 255);
-            description.rectTransform.sizeDelta = new Vector2(300, 120);
-            description.rectTransform.anchoredPosition = new Vector2(-149, -105);
-            description.text = "Hit the moles across 10 levels.\nGold scores 5 points.\nAvoid red to keep your lives!";
+            // Identical 3:4 windows keep the full portrait and crop the landscape
+            // textures symmetrically. The existing card and button bounds stay fixed.
+            foreach(var name in new[]{"MAZE VR","FRUIT NINJA VR","WHACK-A-MOLE VR"})
+            {
+                var item=hubMenu.transform.Find(name+" card");
+                var image=item.GetComponentInChildren<RawImage>(true);
+                var frame=(RectTransform)image.transform.parent;
+                frame.sizeDelta=image.rectTransform.sizeDelta=new Vector2(306,408);
+                frame.anchoredPosition=Vector2.up*60;
+                image.rectTransform.anchoredPosition=Vector2.zero;
+                if(image.texture)
+                {
+                    float aspect=(float)image.texture.width/image.texture.height;
+                    float w=Mathf.Min(1,.75f/aspect), h=Mathf.Min(1,aspect/.75f);
+                    image.uvRect=new Rect((1-w)/2,(1-h)/2,w,h);
+                }
+                var title=item.Find(name).GetComponent<Text>();
+                title.fontSize=29;
+                title.alignment=TextAnchor.MiddleCenter;
+                title.rectTransform.pivot=Vector2.one*.5f;
+                title.rectTransform.anchoredPosition=Vector2.down*171;
+                title.rectTransform.sizeDelta=new Vector2(330,48);
+                var play=(item.Find("Available") ?? item.Find("Coming Soon")).GetComponent<Image>();
+                play.color=new Color32(20,91,115,255);
+                play.GetComponentInChildren<Text>().color=new Color32(248,250,255,255);
+            }
             var action = (card.Find("Available") ?? card.Find("Coming Soon")).GetComponent<Image>();
             action.name = "Available";
             whackAction = action.rectTransform;
             action.raycastTarget = true;
-            action.color = new Color32(20, 91, 115, 255);
+
             var label = action.GetComponentInChildren<Text>();
             label.text = "PLAY";
-            label.color = new Color32(248, 250, 255, 255);
+
             var button = action.gameObject.AddComponent<Button>();
             button.targetGraphic = action;
             button.onClick.AddListener(PlayWhack);
@@ -211,6 +221,12 @@ namespace ArcadeVR
                 foreach (var renderer in controller.GetComponentsInChildren<Renderer>(true))
                     if (!(renderer is LineRenderer))
                         renderer.forceRenderingOff = true;
+            if (desktop)
+            {
+                var center=hubMenu.transform.position;
+                center.x=rig.Camera.transform.position.x;
+                hubMenu.transform.position=center;
+            }
             simulatorRays = rig.GetComponentsInChildren<LineRenderer>(true);
             UpdateSimulatorRays();
         }

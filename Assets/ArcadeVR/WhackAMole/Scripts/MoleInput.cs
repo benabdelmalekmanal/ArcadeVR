@@ -19,7 +19,9 @@ namespace ArcadeVR.WhackAMole
         readonly XRInteractorLineVisual[] lines;
         readonly bool desktop;
         bool placed;
+        const float SwingTime=.18f;
         float swing;
+        Vector3 impact, departure;
         GameObject sim;
         bool MouseMode => desktop && (!sim || !sim.activeSelf);
         public MoleInput(WhackAMoleGameManager owner,XROrigin origin,MoleGloves gloves)
@@ -62,7 +64,7 @@ namespace ArcadeVR.WhackAMole
                 else sim.SetActive(!sim.activeSelf);
                 Configure();
             }
-            if(pause.WasPressedThisFrame() || (k!=null && k.escapeKey.wasPressedThisFrame)) game.Round.Toggle();
+            if(pause.WasPressedThisFrame() || (k!=null && k.escapeKey.wasPressedThisFrame)) game.TogglePause();
             if(!placed || (k!=null && k.rKey.wasPressedThisFrame && MouseMode))
             {
                 var head=eye.transform;
@@ -78,7 +80,8 @@ namespace ArcadeVR.WhackAMole
             if(reset) swing=0;
             if(game.Round.Mode==ScreenMode.Paused) return;
             bool mouse=MouseMode;
-            hammer.gameObject.SetActive(game.Round.Mode==ScreenMode.Playing);
+            bool playing=game.Round.Mode==ScreenMode.Playing;
+            hammer.gameObject.SetActive(playing || swing>0);
             if(!hammer.gameObject.activeSelf) return;
             if(mouse && Mouse.current==null) return;
             var aim=ray.rayOriginTransform ? ray.rayOriginTransform : ray.transform;
@@ -95,18 +98,28 @@ namespace ArcadeVR.WhackAMole
                     closest=hit.distance;
                 }
             }
-            if(click)
+            var orientation=Quaternion.LookRotation(beam.direction);
+            var rest=mouse ? beam.GetPoint(.58f)+orientation*new Vector3(.095f,-.135f,0)
+                : controller.transform.position+orientation*new Vector3(0,0,.045f);
+            // Resolve the hit on the press edge. A new press redirects even a moving mallet.
+            if(playing && click && target>=0 && game.Strike(target))
             {
-                swing=.18f;
-                if(target>=0 && game.Strike(target) && !mouse) controller.SendHapticImpulse(.46f,.075f);
+                departure=swing>0 ? hammer.position : rest;
+                impact=game.Room.holes[target].anchor.position+Vector3.up*.17f;
+                swing=SwingTime;
+                if(!mouse) controller.SendHapticImpulse(.46f,.075f);
             }
             swing=Mathf.Max(0,swing-dt);
-            float angle=Mathf.Sin(swing*Mathf.PI/.18f);
-            var orientation=Quaternion.LookRotation(beam.direction);
-            hammer.position=mouse ? beam.GetPoint(.58f)+orientation*new Vector3(.095f,-.135f,0)
-                : controller.transform.position+orientation*new Vector3(0,0,.045f);
-            hammer.rotation=orientation*Quaternion.Euler(22+65*angle,0,-24);
-            hammer.localScale=Vector3.one*(mouse ? .55f : 1);
+            float t=1-swing/SwingTime;
+            const float contact=.38f;
+            float reach=t<contact ? Mathf.SmoothStep(0,1,t/contact) : Mathf.SmoothStep(1,0,(t-contact)/(1-contact));
+            var rotation=Quaternion.Slerp(orientation*Quaternion.Euler(22,0,-24),
+                game.Room.root.rotation*Quaternion.Euler(88,0,-12),reach);
+            float scale=Mathf.Lerp(mouse ? .55f : 1,1,reach);
+            // The centre of the head is 22 cm above the handle pivot.
+            Vector3 grip=impact-rotation*Vector3.up*(.22f*scale);
+            hammer.SetPositionAndRotation(Vector3.Lerp(t<contact?departure:rest,grip,reach),rotation);
+            hammer.localScale=Vector3.one*scale;
         }
         public void Dispose()=>pause.Dispose();
     }

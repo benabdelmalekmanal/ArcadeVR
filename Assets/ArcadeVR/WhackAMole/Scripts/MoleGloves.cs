@@ -71,7 +71,8 @@ namespace ArcadeVR.WhackAMole
             readonly MaterialPropertyBlock block = new MaterialPropertyBlock();
             readonly InputAction trigger, grip, buttons;
             readonly bool right;
-            readonly int pointLayer, thumbLayer;
+            int pointLayer=-1, thumbLayer=-1;
+            RuntimeAnimatorController boundController;
             float pinch, flex, thumb;
             Transform laser;
             int posedFrames;
@@ -123,8 +124,6 @@ namespace ArcadeVR.WhackAMole
                 middle=Bone("middle1");
                 pinky=Bone("pinky1");
                 fingertip=Bone("index_ignore") ?? Bone("index3");
-                pointLayer=animator.GetLayerIndex("Point Layer");
-                thumbLayer=animator.GetLayerIndex("Thumb Layer");
                 string path=isRight ? "<XRController>{RightHand}/" : "<XRController>{LeftHand}/";
                 trigger=new InputAction(binding:path+"trigger");
                 grip=new InputAction(binding:path+"grip");
@@ -171,15 +170,25 @@ namespace ArcadeVR.WhackAMole
 
             public void Animate(float blend)
             {
-                if (!animator.isActiveAndEnabled) return;
+                // XRI may start with the controller hierarchy inactive. Bind only
+                // after the skeleton has been enabled and its graph initialized.
+                if (!animator.isActiveAndEnabled || !animator.isInitialized || !animator.runtimeAnimatorController) return;
+                if (boundController!=animator.runtimeAnimatorController)
+                {
+                    boundController=animator.runtimeAnimatorController;
+                    pointLayer=animator.GetLayerIndex("Point Layer");
+                    thumbLayer=animator.GetLayerIndex("Thumb Layer");
+                }
                 float squeeze=desktop && right && Mouse.current?.leftButton.isPressed==true ? 1 : trigger.ReadValue<float>();
                 pinch=Mathf.Lerp(pinch,squeeze,blend);
                 flex=Mathf.Lerp(flex,grip.ReadValue<float>(),blend);
                 thumb=Mathf.Lerp(thumb,buttons.IsPressed()?1:0,blend);
                 animator.SetFloat("Flex",Mathf.Max(flex,right ? .42f : 0));
                 animator.SetFloat("Pinch",pinch);
-                animator.SetLayerWeight(pointLayer,right ? 1-pinch : (1-flex)*(1-pinch));
-                animator.SetLayerWeight(thumbLayer,(1-thumb)*(1-flex)*.68f);
+                if(pointLayer>=0 && pointLayer<animator.layerCount)
+                    animator.SetLayerWeight(pointLayer,right ? 1-pinch : (1-flex)*(1-pinch));
+                if(thumbLayer>=0 && thumbLayer<animator.layerCount)
+                    animator.SetLayerWeight(thumbLayer,(1-thumb)*(1-flex)*.68f);
             }
 
             public void Refresh()

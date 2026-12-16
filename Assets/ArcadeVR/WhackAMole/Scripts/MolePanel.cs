@@ -61,6 +61,7 @@ namespace ArcadeVR.WhackAMole
             var palette=b.colors;
             palette.highlightedColor=new Color(.66f,.78f,1);
             b.colors=palette;
+            if(title!="PAUSE" && title!="RESUME") b.onClick.AddListener(game.Confirm);
             b.onClick.AddListener(action);
             Label(image.transform,title,0,0,28,Ink,315);
             return b;
@@ -102,8 +103,8 @@ namespace ArcadeVR.WhackAMole
             help=Label(panel,"",0,-150,30,White,1130,116);
             play=Key("PLAY",-340,-164,Mint,game.Play);
             guide=Key("HOW TO PLAY",0,-164,Gold,game.Round.Help);
-            pause=Key("PAUSE",0,-164,White,game.Round.Toggle);
-            resume=Key("RESUME",-340,-164,Mint,game.Round.Toggle);
+            pause=Key("PAUSE",0,-164,White,game.TogglePause);
+            resume=Key("RESUME",-340,-164,Mint,game.TogglePause);
             restart=Key("RESTART",0,-164,Gold,game.Play);
             menu=Key("RETURN TO MENU",340,-164,Pink,game.Return);
             for(int i=0;i<9;i++)

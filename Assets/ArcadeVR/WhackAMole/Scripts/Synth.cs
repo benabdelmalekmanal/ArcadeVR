@@ -2,25 +2,72 @@ using UnityEngine;
 
 namespace ArcadeVR.WhackAMole
 {
+    public enum Cue { Bonk, Reward, Error, Complete, Victory, GameOver, LifeLost, NextLevel, Confirm, Sparkle }
+
     public sealed class Synth
     {
-        readonly AudioSource music,fx;
+        readonly AudioSource music,fx,ui;
         readonly AudioClip[] clips;
-        public Synth(GameObject host)
+        readonly AudioClip fallback;
+        static AudioSource Channel(Transform parent,string name,float volume)
         {
-            fx=host.AddComponent<AudioSource>();
-            music=host.AddComponent<AudioSource>();
+            var source=ArcadeRoom.Group(parent,name,Vector3.zero).gameObject.AddComponent<AudioSource>();
+            source.playOnAwake=false;
+            source.volume=volume;
+            source.spatialBlend=0;
+            return source;
+        }
+
+        public Synth(WhackAMoleGameManager game)
+        {
+            music=Channel(game.transform,"Background Music",game.musicVolume);
+            fx=Channel(game.transform,"Sound Effects",game.effectsVolume);
+            ui=Channel(game.transform,"UI Sounds",game.uiVolume);
+            music.priority=32;
             clips=new[]{
-                Tune(.064f,530,820), Tune(.068f,660,880,1320),
-                Tune(.09f,185,110), Tune(.105f,440,554,659,880),
-                Tune(.15f,440,554,659,880,659,880,1109,1320),
-                Tune(.19f,330,294,233,165),
-                Tune(.19f,220,440,554,659,330,554,440,0,185,370,440,554,277,440,370,0,
-                    147,294,370,440,220,370,440,554,165,330,415,494,247,494,659,0)};
-            music.clip=clips[6];
+                Bonk(), Tune(.068f,660,880,1320),
+                Tune(.075f,196,139), Tune(.105f,440,554,659,880,1109,1320),
+                Tune(.15f,440,554,659,880,659,880,1109,1320,0,988,1109,1320,1760),
+                Tune(.19f,330,294,233,165), Tune(.105f,392,0,294,196),
+                Tune(.075f,523,784,1047), Tune(.038f,720,1080),
+                Tune(.045f,1760,2217,2637,3520,2637,3520)};
+            for(int i=0;i<clips.Length;i++) clips[i].name=((Cue)i).ToString();
+            if(!game.backgroundMusic)
+                fallback=Tune(.19f,220,440,554,659,330,554,440,0,185,370,440,554,277,440,370,0,
+                    147,294,370,440,220,370,440,554,165,330,415,494,247,494,659,0);
+            music.clip=game.backgroundMusic ? game.backgroundMusic : fallback;
             music.loop=true;
-            music.volume=.14f;
+        }
+        public void Begin()
+        {
+            fx.Stop();
+            music.Stop();
             music.Play();
+        }
+        public void Stop()=>music.Stop();
+        public void Pause(bool paused)
+        {
+            if(paused) music.Pause();
+            else music.UnPause();
+        }
+        public void Confirm()=>ui.PlayOneShot(clips[(int)Cue.Confirm],.75f);
+        public void Play(Cue cue)
+        {
+            fx.PlayOneShot(clips[(int)cue],cue==Cue.Sparkle ? .28f : .68f);
+        }
+        static AudioClip Bonk()
+        {
+            const int rate=22050;
+            var data=new float[rate/8];
+            for(int i=0;i<data.Length;i++)
+            {
+                float t=(float)i/rate;
+                float phase=2*Mathf.PI*(160*t+6*(1-Mathf.Exp(-85*t)));
+                data[i]=.52f*Mathf.Sin(phase)*Mathf.Exp(-32*t);
+            }
+            var clip=AudioClip.Create("Bonk",data.Length,1,rate,false);
+            clip.SetData(data,0);
+            return clip;
         }
         static AudioClip Tune(float step,params float[] notes)
         {
@@ -37,15 +84,10 @@ namespace ArcadeVR.WhackAMole
             clip.SetData(data,0);
             return clip;
         }
-        public void Play(int id)=>fx.PlayOneShot(clips[id]);
-        bool paused;
-        public void Pause(bool value)
+        public void Dispose()
         {
-            if(paused==value) return;
-            paused=value;
-            if(value){ music.Pause(); fx.Pause(); }
-            else { music.UnPause(); fx.UnPause(); }
+            foreach(var clip in clips) Object.Destroy(clip);
+            if(fallback) Object.Destroy(fallback);
         }
-        public void Dispose(){ foreach(var clip in clips) Object.Destroy(clip); }
     }
 }

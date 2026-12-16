@@ -30,6 +30,10 @@ MonoBehaviour:
   glove: {fileID: 4800000, guid: fe274b5adea84063b2ea987cc0000002, type: 3}
   toon: {fileID: 4800000, guid: fe274b5adea84063b2ea987cc0000003, type: 3}
   drop: 0.68
+  backgroundMusic: {fileID: 0}
+  musicVolume: 0.35
+  effectsVolume: 0.8
+  uiVolume: 0.6
   stages:
   - goal: 20
     seconds: 3

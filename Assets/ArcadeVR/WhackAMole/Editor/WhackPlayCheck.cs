@@ -145,6 +145,17 @@ namespace ArcadeVR.WhackAMole
             InputSystem.onAfterUpdate+=Move;
             Require(cam && game.simulator && game.Room.holes.Length==9 && r.slots.All(s=>!s.Active),"scene, simulator and menu");
             Capture("WhackMenu");
+            AudioSource Source(string name)=>game.transform.Find(name).GetComponent<AudioSource>();
+            var music=Source("Background Music");
+            var fx=Source("Sound Effects");
+            var ui=Source("UI Sounds");
+            Require(!music.isPlaying && music.loop && music.clip && music!=fx && fx!=ui && ui!=music,
+                "independent audio channels, music silent at menu");
+            Require(music.volume==game.musicVolume && fx.volume==game.effectsVolume &&
+                ui.volume==game.uiVolume,"channel volumes");
+            var gloves=Object.FindObjectsOfType<Animator>().Where(a=>a.name.EndsWith("glove")).ToArray();
+            Require(gloves.Length==2 && gloves.All(a=>a.isInitialized &&
+                a.GetLayerIndex("Point Layer")>=0 && a.GetLayerIndex("Thumb Layer")>=0),"both glove animators initialized");
             var controller=Object.FindObjectsOfType<ActionBasedController>(true).First(c=>c.name=="Right Controller");
             var ray=controller.GetComponentsInChildren<XRRayInteractor>(true).First(x=>x.name=="Ray Interactor");
             Require(ray.enableUIInteraction && controller.uiPressAction.action.enabled &&
@@ -164,8 +175,13 @@ namespace ArcadeVR.WhackAMole
                     "HOW TO PLAY"=>ScreenMode.Help, "RETURN TO MENU"=>ScreenMode.Menu,
                     "PAUSE"=>ScreenMode.Paused, _=>ScreenMode.Playing };
                 Require(r.Mode==expected,title+" at "+pos+" mode "+r.Mode);
+                if(title=="PLAY" || title=="RESUME") Require(music.isPlaying,title+" music");
                 if(title=="PAUSE")
                 {
+                    int pausedAt=music.timeSamples;
+                    yield return null;
+                    yield return null;
+                    Require(!music.isPlaying && music.timeSamples==pausedAt,"music position frozen");
                     var active=r.slots.First(s=>s.Active);
                     float remaining=active.remaining;
                     r.Tick(5);
@@ -176,10 +192,21 @@ namespace ArcadeVR.WhackAMole
             r.slots[index].kind=Kind.Gold;
             state=new MouseState{position=cam.WorldToScreenPoint(game.Room.holes[index].sensor.bounds.center)};
             yield return null;
+            Require(r.Total==0 && r.slots[index].Active,"hover alone has no effect");
+            int other=(index+1)%9;
+            r.slots[other].kind=Kind.Normal;
+            r.slots[other].remaining=2;
             state=state.WithButton(MouseButton.Left);
             yield return null;
             state=state.WithButton(MouseButton.Left,false);
             Require(r.Total==5 && !game.Strike(index),"mouse bonus and single hit");
+            Require(music.isPlaying && fx.isPlaying,"music and reward playing together");
+            state=new MouseState{position=cam.WorldToScreenPoint(game.Room.holes[other].sensor.bounds.center)};
+            yield return null;
+            state=state.WithButton(MouseButton.Left);
+            yield return null;
+            state=state.WithButton(MouseButton.Left,false);
+            Require(r.Total==6 && !game.Strike(other),"second press on another mole during swing");
             for(int i=0;i<9;i++)
             {
                 var hole=game.Room.holes[i];
@@ -202,7 +229,6 @@ namespace ArcadeVR.WhackAMole
                 r.slots[0].kind=kind;
                 if(!game.Strike(0)) throw new Exception("hit "+kind);
             }
-            Force(Kind.Normal);
             Force(Kind.Red);
             r.Tick(1.99f);
             Force(Kind.Red);
@@ -210,8 +236,11 @@ namespace ArcadeVR.WhackAMole
             for(int i=0;i<4;i++){r.Tick(2); Force(Kind.Red);}
             yield return null;
             Require(r.Mode==ScreenMode.GameOver && r.Lives==0,"game over");
+            Require(!music.isPlaying,"music stopped on game over");
             var restart=Object.FindObjectsOfType<Button>().Single(b=>b.name=="RESTART");
             restart.onClick.Invoke();
+            Require(music.isPlaying && music.timeSamples<1024 && game.GetComponentsInChildren<AudioSource>().Length==3,
+                "restart resets one music track");
             Require(r.Lives==5 && r.Total==0 && r.Index==0,"restart");
             if(Application.isBatchMode)
             {
@@ -235,10 +264,18 @@ namespace ArcadeVR.WhackAMole
                 int goal=r.Current.goal;
                 for(int j=0;j<goal;j+=5) Force(Kind.Gold);
                 Require(r.Mode==ScreenMode.Complete,"level "+(i+1));
-                r.Tick(2);
+                if(i<9)
+                {
+                    int sample=music.timeSamples;
+                    r.Tick(1.64f);
+                    for(int j=0;j<60 && r.Mode==ScreenMode.Complete;j++) yield return null;
+                    Require(music.isPlaying && music.timeSamples>=sample-1024,"continuous music level "+(i+2));
+                }
+                else while(r.Mode==ScreenMode.Complete) yield return null;
             }
             yield return null;
             Require(r.Mode==ScreenMode.Victory && r.Total==875 && PlayerPrefs.GetInt(WhackAMoleGameManager.Record)>=875,"victory and record");
+            Require(!music.isPlaying,"music stopped on victory");
             if(Application.isBatchMode)
             {
                 foreach(bool active in new[]{true,false})
